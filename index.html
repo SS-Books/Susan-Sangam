@@ -635,7 +635,7 @@ function playVideo(filename, title) {
     document.querySelector(".video-menu-button").setAttribute("aria-expanded", "false");
     document.getElementById("videoTitle").textContent = title;
     player.pause();
-    player.src = "Videos/" + encodeURIComponent(filename).replace(/%20/g, "%20");
+    player.src = "videos/" + encodeURIComponent(filename).replace(/%20/g, "%20");
     player.load();
     overlay.classList.add("show");
     const playAttempt = player.play();
@@ -1193,7 +1193,12 @@ const publications = [
         "title": "World Animal Tales - Volume 2",
         "type": "volume",
         "formats": {
-            "ebooks": [],
+            "ebooks": [
+                {
+                    "language": "en",
+                    "amazonASIN": "B0HTKRM75D"
+                }
+            ],
             "paperbacks": [],
             "hardcopies": [],
             "colouringBooks": []
