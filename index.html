@@ -679,7 +679,7 @@ document.addEventListener("keydown", event => {
    appear as published editions. Volumes are Amazon-only; Kobo is for individual titles.
 
    Individual publications: ebooks only (Amazon and/or Kobo).
-   Volume publications: Amazon ebooks, paperbacks, hardcopies, colouringBooks.
+   Volume publications: Amazon ebooks, paperbacks, hardcovers, colouringBooks.
    Publication types: individual, volume.
    ========================================================= */
 
@@ -1191,7 +1191,7 @@ const publications = [
                     "amazonASIN": "1997418053"
                 }
 	    ],
-            "hardcopies": [
+            "hardcovers": [
                 {
                     "language": "en",
                     "amazonASIN": "199738597X"
@@ -1250,7 +1250,7 @@ const publications = [
                     "amazonASIN": "1997418088"
                 }
 	    ],
-            "hardcopies": [
+            "hardcovers": [
                 {
                     "language": "en",
                     "amazonASIN": "1997385996"
@@ -1341,10 +1341,10 @@ function getKoboURL(edition) {
 const formatLabels = {
     ebooks: "E-books",
     paperbacks: "Paperback",
-    hardcopies: "Hardcopy",
+    hardcovers: "Hardcover",
     colouringBooks: "Colouring Book"
 };
-const formatOrder = ["ebooks", "paperbacks", "hardcopies", "colouringBooks"];
+const formatOrder = ["ebooks", "paperbacks", "hardcovers", "colouringBooks"];
 
 let selectedStore = null;
 let selectedType = "individual";
@@ -1360,8 +1360,14 @@ function getEditions(publication, format=selectedFormat) {
 }
 function editionsForStore(publication, format=selectedFormat) {
     const editions = getEditions(publication, format);
-    if (selectedStore === "Amazon") return editions.filter(e => !!e.amazonASIN);
-    if (selectedStore === "Kobo") return editions.filter(e => !!e.koboCode || !!e.koboURL);
+
+    // Keep Amazon placeholder entries so unavailable languages retain their grid positions.
+    if (selectedStore === "Amazon") return editions;
+
+    if (selectedStore === "Kobo") {
+        return editions.filter(e => !!e.koboCode || !!e.koboURL);
+    }
+
     return [];
 }
 function availableFormats(type) {
@@ -1498,6 +1504,14 @@ function renderLanguages(publication) {
         return;
     }
     editions.forEach(edition => {
+        // An empty Amazon ASIN reserves this language's grid cell without displaying a link.
+        if (selectedStore === "Amazon" && !edition.amazonASIN) {
+            const spacer = document.createElement("div");
+            spacer.setAttribute("aria-hidden", "true");
+            container.appendChild(spacer);
+            return;
+        }
+
         const label = document.createElement("label");
         label.className = "language-option";
         const radio = document.createElement("input");
